@@ -1,0 +1,116 @@
+# Nyan Client v1.1 (Minecraft 1.21.1, Fabric, Java 21)
+
+## Gerar o JAR
+- GitHub: envie o conteúdo desta pasta (incluindo `.github`) para um repositório, abra Actions > build e baixe o artefato `nyan-client`.
+- PC: com JDK 21 e Gradle 8.10.2, rode `gradle build`. Saída em `build/libs/` (use o JAR sem `-sources`).
+
+Coloque o JAR e a Fabric API em `mods/`. Abra a GUI com Right Shift. **CPvP Bot: tecla B liga/desliga (parada de emergência).**
+
+## CPvP Bot (novo na 1.1)
+Liga em Bots > Ativar Bot (ou tecla B). Desligado por padrão. Pausa sozinho com qualquer tela aberta.
+**Use somente em singleplayer, LAN ou servidores que permitam automação de combate.**
+
+### Mecânicas
+| Modo | Sequência |
+|---|---|
+| Anchor | colocar anchor ao lado do alvo → carregar com glowstone → detonar com item que não seja glowstone |
+| Safe Anchor | colocar anchor → 1-2 blocos de proteção na frente (glowstone, ou obsidian) → carregar → detonar |
+| DTap | alvo no ar: obsidian no chão sob ele → End Crystal → bater no cristal → 2º golpe de espada |
+| Melee | espada com cooldown e alcance (também após o alvo gastar um totem) |
+
+Modo "Auto" decide por: altura/tempo no ar do alvo, itens na hotbar, dano estimado no alvo e em mim (fórmula vanilla
+de explosão com exposição por raycast, dificuldade e armadura), totens e pearls em voo. Anchor não é usado no Nether.
+**Itens precisam estar na hotbar** (exceto totens, que o bot repõe do inventário para a mão secundária).
+
+### Módulos (`dev.nyan.bot`)
+`SimulationState` (dados centrais) · `TargetManager` · `PositionAnalyzer` · `CombatState` · `AnchorAnalyzer` ·
+`CrystalAnalyzer` · `PearlAnalyzer` · `TotemManager` · `CameraController` · `MovementController` · `SkillTier` (perfis HT1–HT5) · `CpvpBot` (coordenador).
+
+Ordem por END_CLIENT_TICK: alvo → posição → totens → cristais/anchors/pearls → combate → movimento desejado → câmera.
+Câmera: decidida no tick, interpolada por frame (`WorldRenderEvents.START`). Movimento: aplicado em `KeyboardInput.tick`
+(mixin) usando o yaw atual, sem pular nem agachar; strafe lateral alternado e preferência por ficar abaixo do alvo.
+Totem ativado: mixin em `ClientPlayNetworkHandler.onEntityStatus` (status 35).
+
+### Configuração (aba Bots)
+Tudo do CPvP Bot fica na aba **Bots**: ativação, Skill Tier e as configurações de combate em três páginas
+(a aba **Combat** ficou só com os módulos tradicionais do cliente). Os valores são os mesmos de antes e continuam
+salvos com as mesmas chaves, então perfis antigos mantêm suas configurações. Tempos em ms onde indicado.
+- **CPvP Tempos (ms)**: reação, colocar, carregar, detonar, trocar item, intervalo de ataque, cristal→bater, 2º golpe do DTap, timeout.
+- **CPvP Câmera/Mov.**: suavização (ms), velocidade máx. (°/s), tolerância de mira, rampa de movimento, strafe, alvo perdido, novo alvo, repor totem.
+- **CPvP Estratégia**: modo (Auto/Anchor/Safe Anchor/DTap), dano máx. em mim, dano mín. no alvo, tempo no ar, janela pós-totem,
+  totens estimados do alvo, distância preferida, alcance do alvo, pausar com pearl.
+
+### Skill Tiers (HT1 = melhor, HT5 = pior; padrão HT3)
+Os valores das três páginas são a **base**; o tier multiplica ou limita essa base (`dev.nyan.bot.SkillTier`).
+Todo atraso tem variação natural (distribuição triangular, "forma" que oscila devagar e hesitações ocasionais),
+e a mira tem um desvio lento. Nenhum tier é perfeito; HT1 só erra bem menos. As checagens finais de segurança
+(dano em mim antes de detonar/quebrar) são sempre exatas, em qualquer tier.
+
+| | HT1 Especialista | HT2 Avançado | HT3 Intermediário | HT4 Básico | HT5 Iniciante |
+|---|---|---|---|---|---|
+| Tempos (reação, colocar, carregar, detonar, atacar...) | ×0.55 | ×0.78 | ×1.0 | ×1.35 | ×1.8 |
+| Variação / hesitação | ±12% / 1% | ±15% / 3% | ±18% / 6% | ±25% / 12% | ±32% / 20% |
+| Estratégias | Anchor, Safe Anchor, DTap, Melee | idem | idem (DTap exige mais tempo no ar) | Anchor, Safe Anchor, Melee | Anchor, Melee |
+| Estimativa de dano ao decidir | erro ±3% | ±8% | ±15% | ±25% | ±35% |
+| Mira: desvio / tolerância / suavização | 0.25° / ×0.7 / ×0.6 | 0.7° / ×0.85 / ×0.8 | 1.4° / ×1 / ×1 | 2.4° / ×1.35 / ×1.4 | 3.8° / ×1.8 / ×1.9 |
+| Antecipação do movimento do alvo | 100% | 90% | 75% | 50% | 25% |
+| Melee: cooldown mínimo / margem de alcance | 0.96 / 0.08 | 0.94 / 0.10 | 0.92 / 0.20 | 0.85 / 0.35 | 0.72 / 0.50 |
+| Movimento: strafe / rampa | ×0.7 (imprevisível) / ×0.6 | ×0.85 / ×0.8 | ×1 / ×1 | ×1.3 / ×1.4 | ×1.7 (previsível) / ×1.9 |
+| Posição abaixo do alvo | sempre | quase sempre | às vezes | não busca | não busca |
+| Desvio de cristais/pearls | 100% | 90% | 70% | 40% | 15% |
+| Totens: reposição / janela pós-totem | ×0.8 / 100% | ×0.9 / 90% | ×1.0 / 70% | ×1.3 / 40% | ×1.7 / ignora |
+| Cristais: chance de notar por varredura (60 ms) | 100% | 90% | 60% | 35% | 20% |
+| Pearls: chance de notar / raio de ameaça / pausa | 100% / 9 / sim | 90% / 8 / sim | 70% / 7 / sim | 40% / 5 / sim | 15% / 3 / não |
+
+Se o modo escolhido em Estratégia não é permitido pelo tier (ex.: DTap em HT4/HT5), o bot usa Melee.
+Perfis antigos sem tier (valor 0) passam a HT3.
+
+### Limitações conhecidas
+- Dano estimado ignora encantamentos de proteção e efeitos de poção.
+- Sem pathfinding: o bot anda em linha local, desvia de bordas/lava e não pula; obstáculos de 1 bloco o fazem trocar de lado.
+- Não lança pearls nem usa shield; apenas reconhece pearls/cristais/totens.
+
+## Spear Mace Bot (novo)
+Bot independente do CPvP Bot (pacote `dev.nyan.spearmace`, estado/alvo/câmera/movimento próprios). Fica em **Bots > Spear Mace**;
+liga em Ativar Bot ou com a tecla **N** (parada de emergência). Só um dos dois bots fica ligado: ligar um desliga o outro.
+Desligado por padrão. Pausa sozinho com qualquer tela aberta. **Use somente onde automação de combate é permitida.**
+
+**Hotbar:** Mace, Wind Charge, Ender Pearl e o item de movimento ("Spear"). **Totem of Undying na mão secundária** (o escudo deixa de ser usado: a defesa só age se a mão secundária tiver escudo, o que o bot evita ao repor o totem).
+No 1.21.1 a Spear não existe no jogo: o bot usa uma Spear de verdade se houver (id terminado em `_spear`), senão o Tridente, senão uma espada.
+
+### Mecânicas
+| Mecânica | O que faz |
+|---|---|
+| Altura | Só ataca de cima (`Mín. acima p/ atacar`). Abaixo de `Impulsionar abaixo de` repete o swap para subir até `Altura desejada`. |
+| Spear Swap | Chão: pula, depois Spear → Wind Charge (lançado no chão sob os pés) → pulo → Spear. Ar: o mesmo ciclo sem o pulo inicial, repetido até `Swaps seguidos`. |
+| Tracking Aim | A mira segue o alvo o tempo todo (antecipação em ticks, suavização por frame). Lançamentos giram na hora e a mira volta ao alvo. |
+| Mace Swap | Caindo (>1,5 blocos) sobre o alvo: Spear → Mace → ataque → volta ao item anterior. Só bate se a mira está no alcance. |
+| Aproximação | Alvo além de `Aproximar a partir de`: o Wind Charge é lançado atrás dos pés e empurra para cima e para o alvo. |
+| Backstab | Alvo com escudo na mão: gira pelo lado mais curto até ficar nas costas (o escudo só bloqueia quem está na frente) e só então bate com a Mace. |
+| Sky Pearl | Wind Charge sobe; com o impulso a pearl sai por uma simulação balística (física do vanilla) e só é lançada se existir ponto de pouso alto perto do alvo. |
+| Defesa | Escudo no ar, perto do alvo, fora de qualquer sequência, com a Mace na mão principal. |
+| Recuperação | Caindo muito após errar o golpe: pearl reto para baixo, se o dano da queda superar o da pearl (5) e houver HP. |
+
+Movimento constante: o bot nunca fica parado (strafe com troca aleatória, sprint, pulos), desvia de borda/lava e prefere ficar acima do alvo.
+
+### Sobrevivência (Bots > Spear Mace > página "SM Sobrev.")
+Camada `SmSurvival`, executada antes do `SmBrain` e com prioridade sobre ele. Prioridade interna: **cura > fome > poções**.
+
+| Regra | Comportamento |
+|---|---|
+| Totem | Sempre um Totem of Undying na mão secundária. Se estourar (status 35) ou o slot ficar vazio, outro é equipado no mesmo tick (inventário primeiro, depois hotbar). Aviso quando acabam. |
+| Vida baixa | `HP <= Vida baixa` (padrão 10, conta absorção) **ou totem estourado**, com ou sem totem: foge do alvo e come Golden Apple, até `HP >= Vida segura` (padrão 14). Precisa ter Golden Apple. |
+| Fuga | Com o alvo a menos de `Dist. segura` (padrão 14): Spear Swap de afastamento (Wind Charge lançado entre os pés e o alvo, no máximo 2 swaps seguidos no ar), mira para longe do alvo e sprint. Sem golpe de Mace durante a fuga. Sem Wind Charge, foge a pé. |
+| Comer | Cancela se o alvo chegar a menos de `Cancelar se <` (padrão 7) e foge de novo. Depois de `Tempo de fuga` (padrão 5 s) sem conseguir distância, come mesmo assim se o alvo estiver a mais de 4,5 blocos. |
+| Fome | Faltando `Comer faltando` pontos (padrão 3, ou seja, fome <= 17): come carne (cozida primeiro; peixe, frango cru e carne podre ficam de fora) ou Golden Apple, com a mesma fuga antes. |
+| Poções | No início de cada luta (novo alvo) bebe uma unidade de cada tipo de poção benéfica do inventário. Variantes do mesmo efeito: só a mais forte. Ignora poções com efeito ruim, sem efeito, Slow Falling (zera a queda e estraga o golpe de Mace) e Instant Health se a vida estiver quase cheia. Splash/Lingering não são usadas. |
+| Queda | Se a queda estimada levaria quase toda a vida (e estouraria o totem), a pearl de recuperação passa a valer mesmo com HP abaixo de `HP mín. p/ pearl`, desde que sobrem mais de 5,5 de vida. Comer/beber é cancelado se precisar da recuperação. |
+
+Comida e poções no inventário (fora da hotbar) são trazidas para um slot livre da hotbar (nunca Mace, Wind, Pearl ou Spear) antes de usar.
+Todas as regras podem ser desligadas em `Sobrevivência` (Off).
+
+### Limitações conhecidas
+- A pearl teleporta para onde bate: o Sky Pearl só ganha altura onde há terreno/estrutura mais alta; em campo aberto a altura vem só dos Wind Charges.
+- A explosão do Wind Charge só empurra a cerca de 2 blocos: no ar o swap só repete perto do chão (`Altura máx. swap ar`).
+- O escudo na mão secundária perde lugar para o totem; a defesa com escudo só existe se não houver totem para repor.
+- Sem pathfinding; nenhum item é pego do inventário (tudo na hotbar).

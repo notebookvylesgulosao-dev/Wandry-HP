@@ -1,0 +1,2 @@
+{"required":true,"package":"dev.nyan.mixin","compatibilityLevel":"JAVA_21",
+"client":["GameRendererMixin","InGameHudMixin","KeyboardInputMixin","ClientPlayNetworkHandlerMixin"],"injectors":{"defaultRequire":1}}
