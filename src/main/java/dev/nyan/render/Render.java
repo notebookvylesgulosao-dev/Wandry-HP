@@ -45,7 +45,12 @@ public final class Render {
             NO_PUMPKIN, LOW_FIRE, CONTAINER_PREVIEW, HURT_CAM);
 
     public static boolean removeFog() {
-        CameraSubmersionType t = MinecraftClient.getInstance().gameRenderer.getCamera().getSubmersionType();
+        MinecraftClient mc = MinecraftClient.getInstance();
+        // O FogRenderer e criado dentro do construtor do GameRenderer: nesse momento ele ainda e null.
+        if (mc == null || mc.gameRenderer == null) return false;
+        var camera = mc.gameRenderer.getCamera();
+        if (camera == null) return false;
+        CameraSubmersionType t = camera.getSubmersionType();
         if (t == CameraSubmersionType.WATER)
             return CLEAR_WATER.enabled() && CLEAR_WATER.is("fog") || NO_FOG.enabled() && NO_FOG.is("water");
         if (!NO_FOG.enabled()) return false;
