@@ -32,12 +32,12 @@ public class NyanClient implements ClientModInitializer {
         // Aim Assist e Inventory Totem: por frame (giro suave / cursor suave); Visual Hitbox: desenho no mundo
         WorldRenderEvents.START_MAIN.register(ctx -> Modules.AIM_ASSIST.frame(MinecraftClient.getInstance()));
         WorldRenderEvents.START_MAIN.register(ctx -> Modules.INVENTORY_TOTEM.frame(MinecraftClient.getInstance()));
-        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(Modules.HITBOX::render);
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(Modules.HITBOX::render);   // dentro da passada principal: contexto sempre preparado
         // câmera do Spear Mace Bot (Tracking Aim): também por frame
         WorldRenderEvents.START_MAIN.register(ctx -> SpearMaceBot.CAMERA.frame(MinecraftClient.getInstance()));
         // câmera do CPvP Bot: interpolada a cada frame (decisões continuam no END_CLIENT_TICK)
         WorldRenderEvents.START_MAIN.register(ctx -> CpvpBot.CAMERA.frame(MinecraftClient.getInstance()));
-        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(dev.nyan.render.Lines::render);
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(dev.nyan.render.Lines::render);
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) ->
                 net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterRender(screen).register(
                         (s, c, mx, my, delta) -> { dev.nyan.render.Render.CONTAINER_PREVIEW.draw(s, c, mx, my); Modules.ITEM_PREVIEW.draw(s, c); }));

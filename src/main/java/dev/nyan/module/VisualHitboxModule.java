@@ -14,7 +14,7 @@ import net.minecraft.util.shape.VoxelShapes;
 
 /**
  * Desenha o contorno das hitboxes reais (Entity#getBoundingBox, interpolada entre ticks). Só visual: nenhuma hitbox
- * é alterada e nada é enviado ao servidor. Desenhado em WorldRenderEvents.BEFORE_DEBUG_RENDER (ver NyanClient).
+ * é alterada e nada é enviado ao servidor. Desenhado em WorldRenderEvents.BEFORE_TRANSLUCENT (ver NyanClient).
  */
 public class VisualHitboxModule extends Module {
     private static final int[] COLORS = {0xFFA855F7, 0xFFFFFFFF, 0xFF22C55E, 0xFFEF4444, 0xFF22D3EE};
@@ -41,6 +41,7 @@ public class VisualHitboxModule extends Module {
     public void render(WorldRenderContext ctx) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (!enabled() || mc.world == null || mc.player == null) return;
+        if (!dev.nyan.render.RenderCtx.ready(ctx)) return;   // contexto ainda nao preparado neste frame
         Vec3d cam = ctx.worldState().cameraRenderState.pos;
         float tick = mc.getRenderTickCounter().getTickProgress(false);
         boolean first = mc.options.getPerspective().isFirstPerson();

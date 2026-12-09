@@ -26,6 +26,7 @@ public final class Lines {
     public static void render(WorldRenderContext ctx) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.world == null || mc.player == null) return;
+        if (!RenderCtx.ready(ctx)) return;   // contexto ainda nao preparado neste frame (ex.: primeiro frame no mundo)
         Vec3d cam = ctx.worldState().cameraRenderState.pos;
         Render.NAME_TAGS.camera = cam;
         if (!Render.PLAYER_ESP.enabled() && !Render.MOB_ESP.enabled() && !Render.STORAGE_ESP.enabled()) return;
