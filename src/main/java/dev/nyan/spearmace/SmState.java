@@ -50,7 +50,7 @@ public final class SmState {
         hp = self.getHealth() + self.getAbsorptionAmount();
         onGround = self.isOnGround();
         fall = (double) self.fallDistance;
-        falling = !onGround && vel.y < -0.08 && !self.isTouchingWater() && !self.isClimbing() && !self.isFallFlying();
+        falling = !onGround && vel.y < -0.08 && !self.isTouchingWater() && !self.isClimbing() && !self.isGliding();
         var g = Geo.groundBelow(world, pos.x, pos.y - 0.01, pos.z, 90);
         groundGap = g == null ? 99 : Math.max(0, pos.y - (g.getY() + 1));
         loadout.scan(self);

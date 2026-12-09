@@ -83,7 +83,7 @@ public final class SimulationState {
         targetOnGround = target.isOnGround();
         var ground = Geo.groundBelow(world, targetPos.x, targetPos.y - 0.01, targetPos.z, 24);
         targetGroundGap = ground == null ? 99 : targetPos.y - (ground.getY() + 1);
-        targetAirborne = !targetOnGround && !target.isTouchingWater() && !target.isClimbing() && !target.isFallFlying()
+        targetAirborne = !targetOnGround && !target.isTouchingWater() && !target.isClimbing() && !target.isGliding()
                 && targetGroundGap > 0.6;
         if (targetAirborne) { if (targetAirSinceMs < 0) targetAirSinceMs = nowMs; } else targetAirSinceMs = -1;
     }
