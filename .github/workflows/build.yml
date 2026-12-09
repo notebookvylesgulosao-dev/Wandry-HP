@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [nyan-client-1.21.11]
+    branches: [nyan-client-corrigido]
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,17 +23,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
-          gh release create "nyan-1.21.11-build-${{ github.run_number }}" "$JAR" --title "Nyan Client 1.21.11 build ${{ github.run_number }}" --notes "JAR compilado do commit ${{ github.sha }}" --target "${{ github.sha }}"
-      - name: Publicar log do build
-        if: always()
-        run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          mkdir -p /tmp/logdir && cp build.log /tmp/logdir/build.log 2>/dev/null || true
-          git checkout --orphan nyan-build-log
-          git rm -rf -q . 2>/dev/null || true
-          git clean -fdxq
-          cp /tmp/logdir/build.log ./build.log
-          git add build.log
-          git commit -q -m "log do build ${{ github.run_number }}"
-          git push -f origin nyan-build-log
+          gh release create "nyan-corrigido-build-${{ github.run_number }}" "$JAR" --title "Nyan Client 1.21.11 build ${{ github.run_number }}" --notes "JAR compilado do commit ${{ github.sha }}" --target "${{ github.sha }}"
