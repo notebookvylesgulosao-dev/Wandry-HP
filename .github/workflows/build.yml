@@ -14,7 +14,21 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.1' }
-      - run: gradle build --no-daemon
+      - name: Build
+        run: gradle build --no-daemon --stacktrace 2>&1 | tee build.log
+      - name: Publicar log do build
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          mkdir -p /tmp/logdir && cp build.log /tmp/logdir/build.log 2>/dev/null || true
+          git checkout --orphan nyan-build-log
+          git rm -rf -q . 2>/dev/null || true
+          git clean -fdxq
+          cp /tmp/logdir/build.log ./build.log
+          git add build.log
+          git commit -q -m "log do build ${{ github.run_number }}"
+          git push -f origin nyan-build-log
       - uses: actions/upload-artifact@v4
         with: { name: nyan-client, path: build/libs/*.jar, if-no-files-found: error }
       - name: Publish JAR as release
