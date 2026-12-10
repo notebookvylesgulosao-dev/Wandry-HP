@@ -1,0 +1,6 @@
+{ "schemaVersion": 1, "id": "autototem", "version": "1.0.0",
+  "name": "AUTO TOTEM, POR FAVOR ME BANE ADM TESUDO",
+  "description": "Repõe automaticamente o totem da mão secundária.",
+  "icon": "assets/autototem/icon.png", "environment": "client",
+  "entrypoints": { "client": ["dev.autototem.AutoTotemClient"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.1", "java": ">=21", "fabric-api": "*" } }
