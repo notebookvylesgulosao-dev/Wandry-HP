@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "colorfilters",
+  "version": "${version}",
+  "name": "Color Filters",
+  "description": "NVIDIA style color filters inside Minecraft, with presets. Control vibrance, saturation, contrast, sharpness and more, works with all shaderpacks and resource packs!",
+  "authors": [
+    "Kairo"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/colorfilters/logo.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.kairo.colorfilters.ColorFiltersClient"
+    ],
+    "modmenu": [
+      "com.kairo.colorfilters.integration.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "colorfilters.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

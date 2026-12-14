@@ -1,0 +1,10 @@
+{
+  "key.categories.colorfilters": "Color Filters",
+  "key.colorfilters.toggle": "Toggle Color Filters",
+  "key.colorfilters.open_settings": "Open Color Filter Settings",
+  "screen.colorfilters.title": "Kairo's Color Filters",
+  "tab.colorfilters.color": "Color",
+  "tab.colorfilters.details": "Details",
+  "message.colorfilters.enabled": "Color Filters: ON",
+  "message.colorfilters.disabled": "Color Filters: OFF"
+}

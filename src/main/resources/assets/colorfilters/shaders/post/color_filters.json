@@ -1,0 +1,73 @@
+{
+  "targets": [
+    "swap"
+  ],
+  "passes": [
+    {
+      "name": "colorfilters:color_filters",
+      "intarget": "minecraft:main",
+      "outtarget": "swap",
+      "uniforms": [
+        {
+          "name": "Vibrance",
+          "values": [
+            0.0
+          ]
+        },
+        {
+          "name": "Saturation",
+          "values": [
+            1.0
+          ]
+        },
+        {
+          "name": "Brightness",
+          "values": [
+            1.0
+          ]
+        },
+        {
+          "name": "Contrast",
+          "values": [
+            1.0
+          ]
+        },
+        {
+          "name": "Temperature",
+          "values": [
+            0.0
+          ]
+        },
+        {
+          "name": "Highlights",
+          "values": [
+            0.0
+          ]
+        },
+        {
+          "name": "Shadows",
+          "values": [
+            0.0
+          ]
+        },
+        {
+          "name": "Gamma",
+          "values": [
+            1.0
+          ]
+        },
+        {
+          "name": "Sharpness",
+          "values": [
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blit",
+      "intarget": "swap",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}
